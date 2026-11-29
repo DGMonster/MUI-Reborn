@@ -4,6 +4,8 @@ if not L then
   return
 end
 
+L["Default"] = "默认";
+L["Health text font"] = "生命值文字字体";
 L["MUI Language"] = "MUI 语言";
 L["Use WoW Client Language"] = "使用魔兽世界客户端语言";
 

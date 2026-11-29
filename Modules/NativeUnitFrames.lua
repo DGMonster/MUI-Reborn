@@ -12,6 +12,7 @@ local C_NativeUnitFrames = MayronUI:RegisterModule("NativeUnitFrames", title, tr
 db:AddToDefaults("profile.nativeUnitFrames", {
   player = { enabled = true; zoom = 1 };
   target = { enabled = true; zoom = 1 };
+  healthTextFont = "default";
   healthColor = { r = 0.29; g = 0.33; b = 0.37; a = 1 };
   raid = { classColoredHealth = false; showBuffs = true; showDebuffs = true; debuffFilter = "all"; width = 110; height = 40; point = "BOTTOMLEFT"; x = 20; y = 20 };
   party = { width = 210; height = 40; raidPreviewColumns = 5; classColoredHealth = false; showBuffs = true; showDebuffs = true; debuffFilter = "all"; showFullNames = false; customPosition = true; point = "BOTTOMLEFT"; x = 0; y = 0 };
@@ -51,6 +52,14 @@ end;
 
 local queuePartyPosition, refreshPartySkin, refreshRaidAuras;
 local unitHealthBars = {};
+
+local function ApplyHealthTextFont(text)
+  if (db.profile.nativeUnitFrames.healthTextFont == "Prototype") then
+    tk:SetFont(text, "Prototype");
+  end
+end
+
+
 
 local function UpdateUnitHealthColor(color)
   for _, bar in pairs(unitHealthBars) do
@@ -232,6 +241,14 @@ function C_NativeUnitFrames:GetConfigTable()
         end;
       };
       { type = "divider" };
+      {
+        name = L["Health text font"];
+        type = "dropdown";
+        width = 250;
+        options = { [L["Default"]] = "default"; ["Prototype"] = "Prototype" };
+        dbPath = "profile.nativeUnitFrames.healthTextFont";
+        requiresReload = true;
+      };
       {
         name = L["Show player frame"];
         type = "check";
@@ -509,6 +526,7 @@ function ShowGroupPreview(mode)
       name:SetFont(font, size + 1, "OUTLINE");
       name:SetPoint("LEFT", 4, -2);
       local percent = labels:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+      ApplyHealthTextFont(percent);
       percent:SetPoint("RIGHT", -4, -2);
       percent:SetTextColor(0.48, 1, 0.32);
       local health = 100 - ((index - 1) % 5) * 12;
@@ -688,6 +706,7 @@ local function CreateUnitDisplay(panel, name, unit)
 
   local function CreateHealthLabel(point, x)
     local text = health:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+    ApplyHealthTextFont(text);
     text:SetPoint(point, x, 0);
     text:SetTextColor(0.32, 1, 0.15);
     text:SetShadowColor(0, 0, 0, 1);
@@ -844,6 +863,7 @@ end
 
 local function CreateCompactHealthText(bar)
   local text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+  ApplyHealthTextFont(text);
   text:SetPoint("RIGHT", -3, 0);
   text:SetTextColor(0.55, 1, 0.4);
   text:SetShadowOffset(1, -1);
@@ -1288,6 +1308,7 @@ local function SkinPartyFrames()
       name:SetJustifyH("LEFT");
       name:SetMaxLines(1);
       local percent = labels:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+      ApplyHealthTextFont(percent);
       percent:SetPoint("BOTTOMRIGHT", life, "BOTTOMRIGHT", -4, 1);
       percent:SetTextColor(0.48, 1, 0.32);
 

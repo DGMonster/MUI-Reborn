@@ -4,6 +4,8 @@ if not L then
   return
 end
 
+L["Default"] = "Predefinito";
+L["Health text font"] = "Carattere dei valori di salute";
 L["MUI Language"] = "Lingua di MUI";
 L["Use WoW Client Language"] = "Usa la lingua del client WoW";
 

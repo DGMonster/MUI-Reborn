@@ -32,6 +32,8 @@
   <Script file="MovableFrames.lua" />
   <Script file="ForeverMovableFrames.lua" />
   <Script file="ForeverWindowFonts.lua" />
+  <Script file="ForeverWindowStyle.lua" />
+  <Script file="ForeverCharacterStyle.lua" />
   <Script file="ForeverSpellBookStyle.lua" />
   <Script file="ForeverMailStyle.lua" />
   <Script file="ForeverGuildStyle.lua" />

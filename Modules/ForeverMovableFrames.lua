@@ -7,7 +7,21 @@ if (not tk:IsRetail()) then return end
 db:AddToDefaults("global.foreverMovable", { enabled = true; clampToScreen = true; positions = {} });
 local enabled, ready = false, false;
 local entries = {};
-local names = { "CharacterFrame", "SpellBookFrame", "PlayerSpellsFrame", "CommunitiesFrame" };
+local names = {
+  "CharacterFrame", "SpellBookFrame", "PlayerSpellsFrame", "CommunitiesFrame",
+  "GuildControlUI", "MerchantFrame", "QuestFrame", "GossipFrame", "MailFrame", "OpenMailFrame",
+  "FriendsFrame", "IgnoreListFrame", "WhoFrame", "RaidFrame",
+  "PVEFrame", "LFGParentFrame", "LFDParentFrame", "RaidFinderFrame", "PVPUIFrame",
+  "AchievementFrame", "CalendarFrame", "CalendarCreateEventFrame", "CalendarViewEventFrame",
+  "TradeFrame", "ClassTrainerFrame", "TradeSkillFrame", "CraftFrame",
+  "ProfessionsFrame", "ProfessionsBookFrame", "InspectFrame",
+  "CollectionsJournal", "EncounterJournal", "GuildBankFrame",
+  "AuctionHouseFrame", "AuctionFrame", "ItemSocketingFrame",
+  "ItemInteractionFrame", "ItemUpgradeFrame", "TransmogrifyFrame",
+  "BarberShopFrame", "DressUpFrame", "QuestLogFrame", "WorldMapFrame",
+  "HelpFrame", "PetStableFrame", "StableFrame", "TabardFrame",
+  "TaxiFrame", "ReadyCheckFrame", "LootFrame",
+};
 local active;
 local elapsedTotal = 0;
 local white = "Interface\\Buttons\\WHITE8X8";
@@ -46,7 +60,8 @@ local function Finish(commit)
     if (x and y) then
       Capture(entry);
       entry.frame:ClearAllPoints();
-      entry.frame:SetPoint("BOTTOMLEFT", _G.UIParent, "BOTTOMLEFT", x, y);
+      local factor = _G.UIParent:GetEffectiveScale() / entry.frame:GetEffectiveScale();
+      entry.frame:SetPoint("BOTTOMLEFT", _G.UIParent, "BOTTOMLEFT", x * factor, y * factor);
       db.global.foreverMovable.positions[entry.name] = { x = x; y = y };
     end
   end
@@ -99,7 +114,8 @@ local function HasSavedAnchor(frame, saved)
   if (_G.issecretvalue and (_G.issecretvalue(point) or _G.issecretvalue(relative) or
       _G.issecretvalue(relativePoint) or _G.issecretvalue(x) or _G.issecretvalue(y))) then return true end
   return point == "BOTTOMLEFT" and relative == _G.UIParent and relativePoint == "BOTTOMLEFT" and
-    x == saved.x and y == saved.y;
+    x == saved.x * (_G.UIParent:GetEffectiveScale() / frame:GetEffectiveScale()) and
+    y == saved.y * (_G.UIParent:GetEffectiveScale() / frame:GetEffectiveScale());
 end
 
 local function RestoreSavedPosition(entry)
@@ -112,7 +128,8 @@ local function RestoreSavedPosition(entry)
 
   Capture(entry);
   entry.frame:ClearAllPoints();
-  entry.frame:SetPoint("BOTTOMLEFT", _G.UIParent, "BOTTOMLEFT", saved.x, saved.y);
+  local factor = _G.UIParent:GetEffectiveScale() / entry.frame:GetEffectiveScale();
+  entry.frame:SetPoint("BOTTOMLEFT", _G.UIParent, "BOTTOMLEFT", saved.x * factor, saved.y * factor);
 end
 
 local function Refresh()
@@ -145,8 +162,16 @@ local function Refresh()
         local x, y, w, h = SafeRect(frame);
         if (x) then
           entry.handle:ClearAllPoints();
-          entry.handle:SetPoint("TOPLEFT", _G.UIParent, "BOTTOMLEFT", x + 65, y + h - 4);
-          entry.handle:SetWidth(_G.math.max(40, w - 120));
+          local title = frame.muiTitleTexture or
+            (frame.BorderFrame and frame.BorderFrame.muiTitleTexture);
+          if (title and title:IsVisible()) then
+            entry.handle:SetPoint("TOPLEFT", title, "TOPLEFT");
+            entry.handle:SetPoint("BOTTOMRIGHT", title, "BOTTOMRIGHT");
+          else
+            entry.handle:SetPoint("TOPLEFT", _G.UIParent, "BOTTOMLEFT", x + 8, y + h - 2);
+            entry.handle:SetWidth(180);
+            entry.handle:SetHeight(20);
+          end
           local r, g, b = tk:GetThemeColor();
           for _, dot in _G.ipairs(entry.dots) do dot:SetVertexColor(r, g, b, 0.85); end
           entry.handle:Show();

@@ -3,6 +3,7 @@ local _G = _G;
 local MayronUI = _G.MayronUI;
 local tk, _, _, gui = MayronUI:GetCoreComponents();
 if (not tk:IsForever()) then return end
+local styleOption = tk:IsForever() and "foreverWindowStyle" or "retailWindowStyle";
 
 local surface, plate, closeOverlay, closeBackground, originalTitleColor;
 local originalAlphas, tabSkins = {}, {};
@@ -67,8 +68,8 @@ local function Refresh()
     local backing = surface:CreateTexture(nil, "BACKGROUND", nil, -1);
     backing:SetPoint("TOPLEFT", surface, "TOPLEFT", 8, -8);
     backing:SetPoint("BOTTOMRIGHT", surface, "BOTTOMRIGHT", -8, 8);
-    backing:SetColorTexture(0.035, 0.035, 0.045, 0.96);
-    surface:SetGridAlphaType("Low");
+    backing:SetColorTexture(0.035, 0.035, 0.045, 0.94);
+    surface:SetGridAlphaType("None");
   end
   surface:Show();
   HideArt(frame.Bg);
@@ -125,7 +126,7 @@ local function Refresh()
 end
 
 MayronUI:Hook("CoreModule", "OnInitialized", function()
-  if (_G.MayronUIdb.global.foreverWindowStyle ~= true) then return end
+  if (_G.MayronUIdb.global[styleOption] ~= true) then return end
   local frame = _G.MerchantFrame;
   if (frame) then
     frame:HookScript("OnShow", Refresh);
@@ -143,7 +144,7 @@ end);
 
 _G.SLASH_MUIMERCHANTSTYLE1 = "/muimerchantstyle";
 _G.SlashCmdList.MUIMERCHANTSTYLE = function(message)
-  if (_G.MayronUIdb.global.foreverWindowStyle ~= true) then return end
+  if (_G.MayronUIdb.global[styleOption] ~= true) then return end
   local option = _G.strtrim(message or ""):lower();
   if (option == "on" or option == "off") then
     _G.MayronUIdb.global.foreverMerchantStyle = option == "on";

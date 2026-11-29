@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.12-rc
+
+### English
+
+- WoW Forever: Include the updated optional MUI window skins for character, guild/community, spellbook/talents, calendar, world map, mail, merchant, quest and other supported windows.
+- Refine window backgrounds, title plaques, borders and the title-plate drag area. Existing saved window positions are retained.
+- Keep the new window skins restricted to WoW Forever. Enable them through the existing MUI Style for Blizzard Windows setting.
+- Add Standard/Prototype font selection for health values and percentages in built-in unit frames, including group previews. Translations included for all MUI languages.
+- Keep MBB in control of addon-button sizing when active.
+
+### Deutsch
+
+- WoW Forever: Aktualisierte optionale MUI-Fensterskins für Charakter, Gilde/Community, Zauberbuch/Talente, Kalender, Weltkarte, Post, Händler, Quests und weitere unterstützte Fenster aufgenommen.
+- Hintergründe, Titelplaketten und Rahmen verfeinert. Verschieben über die Plakette; gespeicherte Fensterpositionen bleiben erhalten.
+- Neue Fensterskins auf WoW Forever begrenzt. Aktivierung über die bestehende Einstellung für das MUI-Design der Blizzard-Fenster.
+- Schriftwahl Standard/Prototype für Lebenswerte und Prozentanzeigen der eigenen Einheitenrahmen einschließlich Gruppenvorschau ergänzt. In alle MUI-Sprachen übersetzt.
+- Bei aktivem MBB bestimmt weiterhin MBB die Größe der Addon-Buttons.
+
 ## 1.0.11-rc
 
 - Retail: Disable temporary battleground join/leave batching outside combat to prevent repeated join summaries. Individual system messages remain visible. A tester confirmed the workaround on Isle of Conquest; other epic battlegrounds still need confirmation.

@@ -3,6 +3,7 @@ local _G = _G;
 local MayronUI = _G.MayronUI;
 local tk, _, _, gui = MayronUI:GetCoreComponents();
 if (not tk:IsForever()) then return end
+local styleOption = tk:IsForever() and "foreverWindowStyle" or "retailWindowStyle";
 
 local visuals = {};
 local hookedFrames = {};
@@ -32,25 +33,19 @@ end
 
 local function CreateVisuals(frame)
   local style = { originals = {}; buttons = {} };
+  style.surface = gui:CreateWindowSkinSurface(frame, frame, frame, 0, 0, 0, 0);
+  style.surface:SetGridAlphaType("None");
+  local backing = style.surface:CreateTexture(nil, "BACKGROUND", nil, -1);
+  backing:SetPoint("TOPLEFT", 8, -8);
+  backing:SetPoint("BOTTOMRIGHT", -8, 8);
+  backing:SetColorTexture(0.035, 0.035, 0.045, 0.94);
+  style.surface:Hide();
   local title = frame.TitleContainer;
   if (title) then
-    style.heading = title:CreateTexture(nil, "BACKGROUND");
-    style.heading:SetAllPoints(title);
-    style.heading:SetColorTexture(0.045, 0.045, 0.055, 0.95);
-
     style.titlePlate = gui:CreateWindowSkinTitle(title, 172);
+    style.titlePlate.texture:ClearAllPoints();
+    style.titlePlate.texture:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 12);
   end
-
-  local accentParent = title or frame;
-  style.accent = accentParent:CreateTexture(nil, "OVERLAY", nil, 7);
-  if (title) then
-    style.accent:SetPoint("BOTTOMLEFT", title, "BOTTOMLEFT");
-    style.accent:SetPoint("BOTTOMRIGHT", title, "BOTTOMRIGHT");
-  else
-    style.accent:SetPoint("TOPLEFT", frame, "TOPLEFT", 66, -21);
-    style.accent:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -67, -21);
-  end
-  style.accent:SetHeight(2);
 
   local close = frame.ClosePanelButton or frame.CloseButton or _G[frame:GetName() .. "CloseButton"];
   AddButtonVisual(style, close, "cross");
@@ -89,6 +84,11 @@ local function StylePages(frame, book)
   local surface = surfaces[book];
   if (not surface) then
     surface = gui:CreateWindowSkinSurface(book, book, book, 8, -50, -7, 2);
+    surface:SetGridAlphaType("None");
+    local backing = surface:CreateTexture(nil, "BACKGROUND", nil, -1);
+    backing:SetPoint("TOPLEFT", 8, -8);
+    backing:SetPoint("BOTTOMRIGHT", -8, 8);
+    backing:SetColorTexture(0.035, 0.035, 0.045, 0.94);
     surfaces[book] = surface;
   end
   surface:Show();
@@ -99,7 +99,7 @@ local function StylePages(frame, book)
   ColorLabels(frame.TitleContainer, 0.96, 0.96, 1);
   if (frame.NineSlice) then
     for _, region in _G.ipairs({ frame.NineSlice:GetRegions() }) do
-      if (region:IsObjectType("Texture")) then Tint(region, 0.27, 0.34, 0.52); end
+      if (region:IsObjectType("Texture")) then Tint(region, 1, 1, 1, 0); end
     end
   end
 
@@ -108,7 +108,7 @@ local function StylePages(frame, book)
     if (text) then
       Tint(row.Backplate, 1, 1, 1, 0);
       ColorText(text.Name, 0.95, 0.96, 1);
-      ColorText(text.SubName, 0.72, 0.75, 0.82);
+      ColorText(text.SubName, 0.72, 0.75, 0.94);
       ColorText(text.RequiredLevel, 1, 0.68, 0.48);
     else
       Tint(row.Backplate, 1, 1, 1, 0);
@@ -139,8 +139,19 @@ local function Refresh()
         hookedFrames[frame] = true;
       end
       local book = frame.SpellBookFrame or frame;
-      if (not visibleFrame and frame:IsVisible() and book:IsVisible()) then
-        visibleFrame, visibleBook = frame, book;
+      local talents = frame.TalentsFrame;
+      -- Both pages share the native PlayerSpells window shell.
+      for _, page in _G.ipairs({ book, talents }) do
+        if (page ~= frame and not hookedFrames[page]) then
+          page:HookScript("OnShow", Refresh);
+          page:HookScript("OnHide", Refresh);
+          hookedFrames[page] = true;
+        end
+      end
+      if (not visibleFrame and frame:IsVisible() and
+          (book:IsVisible() or (talents and talents:IsVisible()))) then
+        visibleFrame = frame;
+        if (book:IsVisible()) then visibleBook = book; end
       end
     end
   end
@@ -159,10 +170,25 @@ local function Refresh()
   local red, green, blue = tk:GetClassColor();
   for frame, style in _G.pairs(visuals) do
     local shown = enabled and frame == visibleFrame;
-    style.accent:SetColorTexture(red, green, blue, 1);
-    style.accent:SetShown(shown);
-    if (style.heading) then
-      style.heading:SetShown(shown);
+    style.surface:SetShown(shown);
+    -- Suppress the native shell as a whole, including late NineSlice updates.
+    for _, key in _G.ipairs({ "NineSlice", "Bg", "PortraitContainer", "Portrait", "PortraitOverlay" }) do
+      local region = frame[key];
+      if (region and region.GetAlpha and region.SetAlpha) then
+        if (style.originals[region] == nil) then style.originals[region] = region:GetAlpha(); end
+        region:SetAlpha(shown and 0 or style.originals[region]);
+      end
+    end
+    if (frame.TitleContainer) then
+      for _, region in _G.ipairs({ frame.TitleContainer:GetRegions() }) do
+        if (region:IsObjectType("Texture") and
+            (not style.titlePlate or region ~= style.titlePlate.texture)) then
+          if (style.originals[region] == nil) then style.originals[region] = region:GetAlpha(); end
+          region:SetAlpha(shown and 0 or style.originals[region]);
+        end
+      end
+    end
+    if (style.titlePlate) then
       style.titlePlate.texture:SetVertexColor(red * 0.85, green * 0.85, blue * 0.85, 1);
       style.titlePlate:SetShown(shown);
     end
@@ -178,7 +204,7 @@ local function Refresh()
 end
 
 MayronUI:Hook("CoreModule", "OnInitialized", function()
-  if (_G.MayronUIdb.global.foreverWindowStyle ~= true) then return end
+  if (_G.MayronUIdb.global[styleOption] ~= true) then return end
   local watcher = _G.CreateFrame("Frame");
   watcher:RegisterEvent("ADDON_LOADED");
   watcher:RegisterEvent("PLAYER_REGEN_ENABLED");
@@ -192,7 +218,7 @@ end);
 
 _G.SLASH_MUISPELLBOOK1 = "/muispellbook";
 _G.SlashCmdList.MUISPELLBOOK = function(message)
-  if (_G.MayronUIdb.global.foreverWindowStyle ~= true) then return end
+  if (_G.MayronUIdb.global[styleOption] ~= true) then return end
   local option = _G.strtrim(message or ""):lower();
   if (option == "on" or option == "off") then
     _G.MayronUIdb.global.foreverSpellBookStyle = option == "on";

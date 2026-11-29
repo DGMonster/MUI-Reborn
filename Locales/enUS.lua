@@ -4,6 +4,8 @@ if not L then
   return
 end
 
+L["Default"] = "Default";
+L["Health text font"] = "Health text font";
 L["MUI Language"] = "MUI Language";
 L["MUI Font for Friendly Nameplates"] = "MUI font for friendly nameplates";
 L["Use Guild Name Color"] = "Use a separate guild name color";

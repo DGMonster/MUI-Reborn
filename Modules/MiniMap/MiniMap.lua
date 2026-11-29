@@ -1132,6 +1132,12 @@ local function ScaleAddOnMinimapButton(data, iconName)
 end
 
 local function UpdateAddOnMinimapButtonScales(data)
+  if (IsAddOnLoaded("MBB")) then
+    if (_G.MBB_SetPositions and _G.MBB_Options and not _G.InCombatLockdown()) then
+      _G.MBB_SetPositions();
+    end
+    return;
+  end
   if (not libDbIcons) then
     return
   end

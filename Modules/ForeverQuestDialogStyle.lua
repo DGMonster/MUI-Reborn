@@ -3,6 +3,7 @@ local _G = _G;
 local MayronUI = _G.MayronUI;
 local tk, _, _, gui = MayronUI:GetCoreComponents();
 if (not tk:IsForever()) then return end
+local styleOption = tk:IsForever() and "foreverWindowStyle" or "retailWindowStyle";
 
 local plates, surfaces, buttonSkins = {}, {}, {};
 local buttonTexture = tk:GetAssetFilePath("Textures\\Widgets\\Button");
@@ -106,8 +107,8 @@ local function ShowDialogSurface(frame, backingInset)
     local inset = backingInset or 0;
     backing:SetPoint("TOPLEFT", surface, "TOPLEFT", inset, -inset);
     backing:SetPoint("BOTTOMRIGHT", surface, "BOTTOMRIGHT", -inset, inset);
-    backing:SetColorTexture(0.035, 0.035, 0.045, 0.96);
-    surface:SetGridAlphaType("Low");
+    backing:SetColorTexture(0.035, 0.035, 0.045, 0.94);
+    surface:SetGridAlphaType("None");
     surfaces[frame] = surface;
   end
   surface:Show();
@@ -331,7 +332,7 @@ local function StyleBinderPopup(dialog)
 end
 
 MayronUI:Hook("CoreModule", "OnInitialized", function()
-  if (_G.MayronUIdb.global.foreverWindowStyle ~= true) then return end
+  if (_G.MayronUIdb.global[styleOption] ~= true) then return end
   local frame = _G.QuestFrame;
   if (not frame) then return end
   frame:HookScript("OnShow", Refresh);
@@ -367,7 +368,7 @@ end);
 
 _G.SLASH_MUIQUESTDIALOG1 = "/muiquestdialog";
 _G.SlashCmdList.MUIQUESTDIALOG = function(message)
-  if (_G.MayronUIdb.global.foreverWindowStyle ~= true) then return end
+  if (_G.MayronUIdb.global[styleOption] ~= true) then return end
   local option = _G.strtrim(message or ""):lower();
   if (option == "on" or option == "off") then
     _G.MayronUIdb.global.foreverQuestDialogStyle = option == "on";

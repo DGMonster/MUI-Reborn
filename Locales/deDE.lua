@@ -4,6 +4,8 @@ if not L then
   return
 end
 
+L["Default"] = "Standard";
+L["Health text font"] = "Schrift für Lebenswerte";
 L["MUI Language"] = "MUI-Sprache";
 L["MUI Font for Friendly Nameplates"] = "MUI-Schrift für freundliche Namensplaketten";
 L["Use Guild Name Color"] = "Eigene Namensfarbe für Gildenmitglieder";
