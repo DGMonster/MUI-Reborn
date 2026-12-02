@@ -1220,9 +1220,13 @@ function C_MiniMapModule:OnEnable(data)
     _G.MinimapNorthTag
   );
 
+  -- Modern Retail compass regions exist independently of the old BorderTop frame.
+  if (tk:IsRetail()) then
+    tk:KillAllElements(_G.MinimapCompassTexture, _G.MinimapCompassTextureUnderlay);
+  end
+
   if (tk:IsRetail() and obj:IsWidget(_G.MinimapCluster) and obj:IsWidget(_G.MinimapCluster.BorderTop)) then
     _G.MinimapCluster.BorderTop:Hide();
-    tk:KillElement(_G.MinimapCompassTexture);
     tk:KillElement(_G.Minimap.ZoomIn);
     tk:KillElement(_G.Minimap.ZoomOut);
     tk:KillElement(_G.MinimapCluster.BorderTop);

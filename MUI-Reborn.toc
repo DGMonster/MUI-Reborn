@@ -1,4 +1,4 @@
-## Interface: 120100, 120105, 16001
+## Interface: 120107, 120100, 120105, 16001
 ## Title: |cff00ccffMUI Reborn|r
 ## IconTexture: Interface/AddOns/MUI-Reborn/Assets/Logo
 ## SavedVariables: MayronUIdb, MUI_TimerBarsDb, MUI_AurasDB, MUI_InventoryDB
